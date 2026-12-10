@@ -58,9 +58,8 @@ class auth_plugin_basic extends auth_plugin_base {
      */
     private function log(string $msg) {
         if ($this->config->debug) {
-            // @codingStandardsIgnoreStart
+            // phpcs:ignore moodle.PHP.ForbiddenFunctions.FoundWithAlternative
             error_log('auth_basic: ' . $msg);
-            // @codingStandardsIgnoreEnd
             header("X-auth_basic: $msg", false);
         }
     }
