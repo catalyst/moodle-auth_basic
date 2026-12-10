@@ -17,7 +17,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
-require_once($CFG->dirroot.'/auth/basic/auth.php');
+require_once($CFG->dirroot . '/auth/basic/auth.php');
 
 /**
  * Base class for unit tests for auth_basic.
@@ -26,14 +26,15 @@ require_once($CFG->dirroot.'/auth/basic/auth.php');
  * @copyright  Brendan Heywood <brendan@catalyst-au.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class auth_basic_test extends advanced_testcase {
+final class auth_basic_test extends advanced_testcase {
     /** @var auth_plugin_basic Keeps the authentication plugin. */
     protected $authplugin;
     protected function setUp(): void {
+        parent::setUp();
         $this->resetAfterTest(true);
         $this->authplugin = new \auth_plugin_basic();
     }
-    public function test_login_user() {
+    public function test_login_user(): void {
         $loginsuccessful = $this->authplugin->user_login('username', 'password');
         self::assertFalse($loginsuccessful);
     }

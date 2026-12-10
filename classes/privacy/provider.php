@@ -21,7 +21,7 @@ defined('MOODLE_INTERNAL') || die();
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
-use \context;
+use context;
 use core_privacy\local\request\contextlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
@@ -37,14 +37,13 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
-
     /**
      * Returns meta data about this system.
      *
      * @param   collection $collection The initialised collection to add items to.
      * @return  collection     A listing of user data stored through this system.
      */
-    public static function get_metadata(collection $collection) : collection {
+    public static function get_metadata(collection $collection): collection {
         $collection->add_database_table('auth_basic_master_password', [
             'userid' => 'privacy:metadata:auth_basic_master_password:userid',
         ], 'privacy:metadata:auth_basic_master_password');
@@ -58,7 +57,7 @@ class provider implements
      * @param   int $userid The user to search.
      * @return  contextlist   $contextlist  The contextlist containing the list of contexts used in this plugin.
      */
-    public static function get_contexts_for_userid(int $userid) : contextlist {
+    public static function get_contexts_for_userid(int $userid): contextlist {
         $contextlist = new contextlist();
 
         $sql = "SELECT c.id
@@ -69,13 +68,12 @@ class provider implements
 
         $params = [
             'contextuser'   => CONTEXT_USER,
-            'userid'        => $userid
+            'userid'        => $userid,
         ];
 
         $contextlist->add_from_sql($sql, $params);
 
         return $contextlist;
-
     }
 
     /**
@@ -99,7 +97,7 @@ class provider implements
 
         $subcontext = [
             get_string('pluginname', 'auth_basic'),
-            get_string('privacy:metadata:masterpassword', 'auth_basic')
+            get_string('privacy:metadata:masterpassword', 'auth_basic'),
         ];
 
         $sql = "SELECT *
@@ -108,13 +106,13 @@ class provider implements
               ORDER BY mp.timecreated";
 
         $params = [
-            'userid' => $userid
+            'userid' => $userid,
         ];
 
         $password = $DB->get_records_sql($sql, $params);
 
         $data = (object) [
-            'password' => $password
+            'password' => $password,
         ];
 
         writer::with_context($context)->export_data($subcontext, $data);
@@ -175,7 +173,7 @@ class provider implements
                  WHERE mp.userid = :userid";
 
         $params = [
-            'userid' => $context->instanceid
+            'userid' => $context->instanceid,
         ];
 
         $userlist->add_from_sql('userid', $sql, $params);
