@@ -46,8 +46,8 @@ function xmldb_auth_basic_upgrade($oldversion) {
         $table->add_field('timeexpired', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
 
         // Adding keys to the table.
-        $table->add_key('primary', XMLDB_KEY_PRIMARY, array('id'));
-        $table->add_key('userid_key', XMLDB_KEY_FOREIGN, array('userid'), 'user', array('id'));
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('userid_key', XMLDB_KEY_FOREIGN, ['userid'], 'user', ['id']);
 
         // Create table.
         if (!$dbman->table_exists($table)) {
@@ -58,7 +58,6 @@ function xmldb_auth_basic_upgrade($oldversion) {
     }
 
     if ($oldversion < 2020083100) {
-
         // Changing the default of field usage on table auth_basic_master_password to 0.
         $table = new xmldb_table('auth_basic_master_password');
         $field = new xmldb_field('usage', XMLDB_TYPE_INTEGER, '10', null, null, null, '0', 'password');
@@ -73,7 +72,6 @@ function xmldb_auth_basic_upgrade($oldversion) {
     }
 
     if ($oldversion < 2020120300) {
-
         // Rename field usage on table auth_basic_master_password to uses.
         $table = new xmldb_table('auth_basic_master_password');
         $field = new xmldb_field('usage', XMLDB_TYPE_INTEGER, '10', null, null, null, '0', 'password');

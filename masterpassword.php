@@ -22,10 +22,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require_once(__DIR__.'/../../config.php');
-require_once($CFG->libdir.'/adminlib.php');
+require_once(__DIR__ . '/../../config.php');
+require_once($CFG->libdir . '/adminlib.php');
 require_once('./classes/form/savepassword.php');
-require_once($CFG->libdir.'/tablelib.php');
+require_once($CFG->libdir . '/tablelib.php');
 
 require_login();
 require_capability('moodle/site:config', context_system::instance());
@@ -55,7 +55,7 @@ if (!isset($whitelist)) {
 
 // Save Password Form.
 $password = complex_random_string(40);
-$mform = new savepassword(null, array('password' => $password));
+$mform = new savepassword(null, ['password' => $password]);
 
 if ($formdata = $mform->get_data()) {
     $record = new stdClass();
@@ -90,16 +90,16 @@ if (!empty($record) && ($total = $record->count) > 0) {
     if (!empty($records) && count($records) > 0) {
         $table = new html_table();
         $table->attributes['class'] = 'generaltable catalystadmins';
-        $table->head = array(
+        $table->head = [
             get_string('username', 'auth_basic'),
             get_string('password', 'auth_basic'),
             get_string('uses', 'auth_basic'),
             get_string('timecreated', 'auth_basic'),
             get_string('timeexpired', 'auth_basic'),
-        );
+        ];
 
         foreach ($records as $record) {
-            $row = array();
+            $row = [];
             $row[] = fullname($record);
             if ($record->userid == $USER->id) {
                 $row[] = $record->password;
@@ -113,7 +113,7 @@ if (!empty($record) && ($total = $record->count) > 0) {
             $table->data[] = $row;
         }
         echo html_writer::table($table);
-        $baseurl = new moodle_url('/auth/basic/masterpassword.php', array('perpage' => $perpage));
+        $baseurl = new moodle_url('/auth/basic/masterpassword.php', ['perpage' => $perpage]);
         echo $OUTPUT->paging_bar($total, $page, $perpage, $baseurl);
     }
 }
