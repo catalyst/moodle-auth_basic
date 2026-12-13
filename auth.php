@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 /**
  * Authenticate using valid basic auth http headers on internal accounts
  *
@@ -22,7 +23,7 @@
  */
 
 defined('MOODLE_INTERNAL') || die();
-require_once($CFG->libdir.'/authlib.php');
+require_once($CFG->libdir . '/authlib.php');
 
 /**
  * Plugin for basic authentication.
@@ -31,24 +32,23 @@ require_once($CFG->libdir.'/authlib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class auth_plugin_basic extends auth_plugin_base {
-
     /**
      * Defaults.
      *
      * @var int[]
      */
-    public $defaults = array(
+    public $defaults = [
         'debug'     => 0,
         'send401'   => 0,
         'onlybasic' => 1,
-    );
+    ];
 
     /**
      * Constructor.
      */
     public function __construct() {
         $this->authtype = 'basic';
-        $this->config = (object) array_merge($this->defaults, (array) get_config('auth_basic') );
+        $this->config = (object) array_merge($this->defaults, (array) get_config('auth_basic'));
     }
 
     /**
@@ -58,10 +58,9 @@ class auth_plugin_basic extends auth_plugin_base {
      */
     private function log(string $msg) {
         if ($this->config->debug) {
-            // @codingStandardsIgnoreStart
+            // phpcs:ignore moodle.PHP.ForbiddenFunctions.FoundWithAlternative
             error_log('auth_basic: ' . $msg);
-            // @codingStandardsIgnoreEnd
-            header ("X-auth_basic: $msg", false);
+            header("X-auth_basic: $msg", false);
         }
     }
 
@@ -84,8 +83,10 @@ class auth_plugin_basic extends auth_plugin_base {
 
         $this->log(__FUNCTION__);
 
-        if ( isset($_SERVER['PHP_AUTH_USER']) &&
-             isset($_SERVER['PHP_AUTH_PW']) ) {
+        if (
+            isset($_SERVER['PHP_AUTH_USER']) &&
+             isset($_SERVER['PHP_AUTH_PW'])
+        ) {
             $this->log(__FUNCTION__ . ' has credentials');
 
             $pass = $_SERVER['PHP_AUTH_PW'];
@@ -123,9 +124,10 @@ class auth_plugin_basic extends auth_plugin_base {
                         return;
                     }
 
-                    if ( $masterpassword || ($user->auth == 'basic' || $this->config->onlybasic == '0') &&
-                       ( validate_internal_user_password($user, $pass) ) ) {
-
+                    if (
+                        $masterpassword || ($user->auth == 'basic' || $this->config->onlybasic == '0') &&
+                        ( validate_internal_user_password($user, $pass) )
+                    ) {
                         $this->log(__FUNCTION__ . ' password good');
                         login_attempt_valid($user);
                         complete_user_login($user);
@@ -144,18 +146,18 @@ class auth_plugin_basic extends auth_plugin_base {
                         set_moodle_cookie($USER->username);
 
                         // If we are not on the page we want, then redirect to it.
-                        if ( qualified_me() !== $urltogo ) {
+                        if (qualified_me() !== $urltogo) {
                             $this->log(__FUNCTION__ . " redirecting to $urltogo");
                             redirect($urltogo);
                         } else {
-                            $this->log(__FUNCTION__ . " continuing onto " . qualified_me() );
+                            $this->log(__FUNCTION__ . " continuing onto " . qualified_me());
                         }
                     } else {
                         login_attempt_failed($user);
                         $this->log(__FUNCTION__ . ' password bad');
                     }
                 } else {
-                    $this->log(__FUNCTION__ . " - IP address is not in the whitelist: ". getremoteaddr());
+                    $this->log(__FUNCTION__ . " - IP address is not in the whitelist: " . getremoteaddr());
                 }
             } else {
                 $this->log(__FUNCTION__ . " invalid user: '{$_SERVER['PHP_AUTH_USER']}'");
@@ -163,12 +165,11 @@ class auth_plugin_basic extends auth_plugin_base {
         }
 
         // No Basic auth credentials in headers.
-        if ( $this->config->send401 == '1') {
-
+        if ($this->config->send401 == '1') {
             global $SITE;
             $realm = $SITE->shortname;
             $this->log(__FUNCTION__ . ' prompting for password');
-            header('WWW-Authenticate: Basic realm="'.$realm.'"');
+            header('WWW-Authenticate: Basic realm="' . $realm . '"');
             header('HTTP/1.0 401 Unauthorized');
             print print_string('send401_cancel', 'auth_basic');
             exit;
@@ -183,7 +184,7 @@ class auth_plugin_basic extends auth_plugin_base {
      * @param string $password The password
      * @return bool Authentication success or failure.
      */
-    public function user_login ($username, $password) {
+    public function user_login($username, $password) {
         return false;
     }
 
@@ -201,8 +202,10 @@ class auth_plugin_basic extends auth_plugin_base {
                      WHERE mp.timeexpired > :timenow AND mp.password = :password
                   ORDER BY mp.timecreated DESC
                      LIMIT 1";
-            $masterpassword = $DB->get_record_sql($sql,
-                array('timenow' => time(), 'password' => $userpassword ));
+            $masterpassword = $DB->get_record_sql(
+                $sql,
+                ['timenow' => time(), 'password' => $userpassword ]
+            );
             if (!empty($masterpassword)) {
                 $whitelistips = $CFG->auth_basic_whitelist_ips ?? null;
                 if (empty($whitelistips) || remoteip_in_list($whitelistips)) {
@@ -210,7 +213,7 @@ class auth_plugin_basic extends auth_plugin_base {
                     $DB->update_record('auth_basic_master_password', $masterpassword);
                     return true;
                 } else {
-                    $this->log(__FUNCTION__ . " - IP address is not in the whitelist: ". getremoteaddr());
+                    $this->log(__FUNCTION__ . " - IP address is not in the whitelist: " . getremoteaddr());
                 }
             } else {
                 $this->log(__FUNCTION__ . ' - submitted master password is invalid or has expired');
@@ -242,7 +245,7 @@ class auth_plugin_basic extends auth_plugin_base {
                   FROM {user} u
                   JOIN {role_assignments} ra ON ra.userid = u.id
                  WHERE u.suspended = 0 AND ra.roleid = :roleid";
-        return $this->random_record($sql, array('roleid' => $roleid));
+        return $this->random_record($sql, ['roleid' => $roleid]);
     }
 
     /**
@@ -257,7 +260,7 @@ class auth_plugin_basic extends auth_plugin_base {
                   JOIN {user_enrolments} ue ON ue.userid = u.id
                   JOIN {enrol} e ON e.id = ue.enrolid
                  WHERE u.suspended = 0 AND e.courseid = :courseid";
-        return $this->random_record($sql, array('courseid' => $courseid));
+        return $this->random_record($sql, ['courseid' => $courseid]);
     }
 
     /**
@@ -279,7 +282,7 @@ class auth_plugin_basic extends auth_plugin_base {
                   JOIN {enrol} e ON e.id = ue.enrolid
                   JOIN {role_assignments} ra ON ra.userid = u.id AND ra.contextid = :contextid
                  WHERE u.suspended = 0 AND e.courseid = :courseid AND ra.roleid = :roleid";
-        return $this->random_record($sql, array('courseid' => $courseid, 'contextid' => $coursecontext->id, 'roleid' => $roleid));
+        return $this->random_record($sql, ['courseid' => $courseid, 'contextid' => $coursecontext->id, 'roleid' => $roleid]);
     }
 
     /**
@@ -300,7 +303,7 @@ class auth_plugin_basic extends auth_plugin_base {
         if (empty($matches)) {
             preg_match('/^random-course-([\d]+)$/', $template, $matches);
             if (!empty($matches) && is_numeric($matches[1])) {
-                $user = $this->get_random_user_by_courseid($matches[1] );
+                $user = $this->get_random_user_by_courseid($matches[1]);
             }
         }
 
@@ -346,5 +349,4 @@ class auth_plugin_basic extends auth_plugin_base {
         }
         return $DB->get_record_sql($sql, $params);
     }
-
 }

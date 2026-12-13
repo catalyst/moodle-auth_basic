@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 defined('MOODLE_INTERNAL') || die();
 require_once("$CFG->libdir/formslib.php");
 
@@ -26,7 +25,6 @@ require_once("$CFG->libdir/formslib.php");
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class savepassword extends moodleform {
-
     /**
      * Form definition.
      *
@@ -35,13 +33,12 @@ class savepassword extends moodleform {
     protected function definition() {
         $mform = $this->_form;
 
-        $mform->addElement('text', 'password', get_string('password', 'auth_basic'), array('disabled' => true));
+        $mform->addElement('text', 'password', get_string('password', 'auth_basic'), ['disabled' => true]);
         $mform->setDefault('password', $this->_customdata['password']);
 
-        $buttonarray = array();
+        $buttonarray = [];
         $buttonarray[] =& $mform->createElement('submit', 'submitbutton', get_string('savepassword', 'auth_basic'));
         $buttonarray[] =& $mform->createElement('cancel', 'cancel', get_string('regeneratepassword', 'auth_basic'));
-        $mform->addGroup($buttonarray, 'buttonar', '', array(' '), false);
-
+        $mform->addGroup($buttonarray, 'buttonar', '', [' '], false);
     }
 }

@@ -27,4 +27,3 @@ require_once('../../config.php');
 require_login();
 
 print "You are logged in as {$USER->username}\n";
-
